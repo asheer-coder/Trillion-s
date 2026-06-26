@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sleeper Business OS</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f1117;--sidebar:#161b27;--card:#1e2535;--border:#2a3347;
+  --accent:#3b82f6;--accent2:#22c55e;--amber:#f59e0b;--red:#ef4444;
+  --text:#e2e8f0;--muted:#64748b;--radius:10px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden;font-size:14px}
+#sidebar{width:220px;min-width:220px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.logo{padding:18px 16px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+.logo-text{font-size:15px;font-weight:700;color:#fff;line-height:1.1}
+.logo-sub{font-size:10px;color:var(--muted)}
+nav{flex:1;padding:10px 8px;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;color:var(--muted);transition:all 0.15s;margin-bottom:2px;font-size:13px;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:rgba(59,130,246,0.1);color:var(--text)}
+.nav-item.active{background:rgba(59,130,246,0.15);color:var(--accent);font-weight:600}
+.nav-item i{font-size:17px;min-width:17px}
+.nav-section{font-size:10px;color:var(--muted);padding:12px 10px 4px;text-transform:uppercase;letter-spacing:0.8px}
+.sidebar-footer{padding:10px 8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);text-align:center}
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topbar{background:var(--sidebar);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.page-title{font-size:16px;font-weight:700;color:#fff}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;border:none;cursor:pointer;font-size:12px;font-weight:600;transition:all 0.15s}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#2563eb}
+.btn-success{background:var(--accent2);color:#fff}.btn-success:hover{background:#16a34a}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border)}.btn-outline:hover{background:var(--card)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-red{background:var(--red);color:#fff}
+#content{flex:1;overflow-y:auto;padding:20px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:700;margin-bottom:12px;color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-title-left{display:flex;align-items:center;gap:8px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.stat-val{font-size:22px;font-weight:800;margin-bottom:2px}
+.stat-lbl{font-size:11px;color:var(--muted)}
+.stat-blue .stat-val{color:var(--accent)}.stat-green .stat-val{color:var(--accent2)}.stat-amber .stat-val{color:var(--amber)}.stat-red .stat-val{color:var(--red)}
+.table-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+th{background:#1a2235;padding:10px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border)}
+td{padding:9px 12px;border-bottom:1px solid rgba(42,51,71,0.5);font-size:13px}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(59,130,246,0.04)}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-green{background:rgba(34,197,94,0.15);color:#4ade80}
+.badge-red{background:rgba(239,68,68,0.15);color:#f87171}
+.badge-amber{background:rgba(245,158,11,0.15);color:#fbbf24}
+.badge-blue{background:rgba(59,130,246,0.15);color:#60a5fa}
+.badge-gray{background:rgba(100,116,139,0.15);color:#94a3b8}
+.form-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.form-row-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:12px}
+.form-row-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+input,select,textarea{background:#111827;border:1px solid var(--border);border-radius:7px;padding:8px 10px;color:var(--text);font-size:13px;outline:none;transition:border-color 0.15s;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:60px}
+select option{background:#1e2535}
+.search-wrap{position:relative;margin-bottom:16px}
+.search-input{width:100%;padding:11px 14px 11px 42px;font-size:14px;background:#111827;border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:inherit}
+.search-input:focus{border-color:var(--accent);outline:none}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:18px;pointer-events:none}
+.sr-item{padding:12px 16px;border-bottom:1px solid var(--border);cursor:default}
+.sr-item:last-child{border-bottom:none}
+.sr-item:hover{background:rgba(59,130,246,0.05)}
+.sr-top{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.sr-name{font-size:14px;font-weight:600}
+.sr-detail{font-size:12px;color:var(--muted)}
+.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.gallery-item{background:var(--card);border:1px solid var(--border);border-radius:9px;overflow:hidden;cursor:pointer;transition:border-color 0.15s}
+.gallery-item:hover{border-color:var(--accent)}
+.g-thumb{width:100%;height:120px;display:flex;align-items:center;justify-content:center;background:#111827;overflow:hidden}
+.g-thumb img{width:100%;height:100%;object-fit:cover}
+.g-thumb .pdf-icon{font-size:38px;color:#ef4444}
+.g-info{padding:8px 10px}
+.g-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-meta{font-size:10px;color:var(--muted);margin-top:2px}
+.upload-zone{border:2px dashed var(--border);border-radius:10px;padding:32px;text-align:center;cursor:pointer;transition:border-color 0.15s;margin-bottom:16px}
+.upload-zone:hover{border-color:var(--accent);background:rgba(59,130,246,0.03)}
+.upload-zone .uz-icon{font-size:36px;color:var(--muted);display:block;margin-bottom:8px}
+.phone-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.phone-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;gap:12px;align-items:flex-start;transition:border-color 0.15s}
+.phone-card:hover{border-color:var(--accent)}
+.ph-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;min-width:40px}
+.ph-name{font-size:13px;font-weight:700}
+.ph-num{font-size:12px;color:var(--accent);margin-top:2px}
+.ph-place{font-size:11px;color:var(--muted);margin-top:2px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--sidebar);border:1px solid var(--border);border-radius:12px;padding:20px;min-width:420px;max-width:640px;width:90%;max-height:85vh;overflow-y:auto}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-title{font-size:15px;font-weight:700;color:#fff}
+.modal-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:22px;line-height:1}
+.modal-close:hover{color:var(--red)}
+#toast{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast-m{background:#1e2535;border:1px solid var(--accent2);border-radius:8px;padding:10px 16px;font-size:13px;color:var(--text);display:flex;align-items:center;gap:8px;animation:sIn 0.3s ease}
+@keyframes sIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.empty{text-align:center;padding:36px 20px;color:var(--muted)}
+.empty i{font-size:38px;display:block;margin-bottom:10px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div class="logo">
+    <div class="logo-icon"><i class="ti ti-building-factory"></i></div>
+    <div>
+      <div class="logo-text">Sleeper OS</div>
+      <div class="logo-sub">Business Management</div>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">Main</div>
+    <button class="nav-item active" onclick="goPage('dashboard',this)"><i class="ti ti-layout-dashboard"></i> Dashboard</button>
+    <button class="nav-item" onclick="goPage('search',this)"><i class="ti ti-search"></i> Global Search</button>
+    <div class="nav-section">Business</div>
+    <button class="nav-item" onclick="goPage('stock',this)"><i class="ti ti-stack-2"></i> Stock</button>
+    <button class="nav-item" onclick="goPage('orders',this)"><i class="ti ti-shopping-cart"></i> Orders</button>
+    <button class="nav-item" onclick="goPage('payments',this)"><i class="ti ti-currency-rupee"></i> Payments</button>
+    <button class="nav-item" onclick="goPage('suppliers',this)"><i class="ti ti-truck"></i> Suppliers</button>
+    <div class="nav-section">More</div>
+    <button class="nav-item" onclick="goPage('phonebook',this)"><i class="ti ti-phone-book"></i> Phone Directory</button>
+    <button class="nav-item" onclick="goPage('gallery',this)"><i class="ti ti-photo"></i> Photos & PDFs</button>
+  </nav>
+  <div class="sidebar-footer">Sleeper Business OS v1.0</div>
+</div>
+
+<div id="main">
+  <div id="topbar">
+    <div class="page-title" id="topbar-title">Dashboard</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-success btn-sm" onclick="downloadExcel('all')"><i class="ti ti-file-spreadsheet"></i> Export All Excel</button>
+    </div>
+  </div>
+  <div id="content">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="stat-grid" id="dash-stats"></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title"><div class="card-title-left"><i class="ti ti-shopping-cart"></i> Recent Orders</div></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Buyer</th><th>Type</th><th>Qty</th><th>Status</th></tr></thead>
+            <tbody id="dash-orders-body"></tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><div class="card-title-left"><i class="ti ti-currency-rupee"></i> Pending Payments</div></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Party</th><th>Amount</th><th>Date</th></tr></thead>
+            <tbody id="dash-pay-body"></tbody>
+          </table></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="card-title-left"><i class="ti ti-alert-triangle" style="color:var(--amber)"></i> Low Stock Alert (qty &lt; 100)</div></div>
+        <div id="low-stock-list"></div>
+      </div>
+    </div>
+
+    <!-- GLOBAL SEARCH -->
+    <div id="page-search" class="page">
+      <div class="card">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Koi bhi naam, phone number, ya jagah search karo — sabhi pages ka data milega</div>
+        <div class="search-wrap">
+          <i class="ti ti-search search-icon"></i>
+          <input class="search-input" id="global-search" placeholder="Naam, number, jagah search karo... (e.g. Kalki, Meerut, 9876...)" oninput="globalSearch(this.value)">
+        </div>
+        <div id="search-results-wrap" style="background:var(--bg);border:1px solid var(--border);border-radius:9px;display:none">
+          <div id="search-results"></div>
+        </div>
+        <div id="search-empty" style="display:none" class="empty"><i class="ti ti-mood-empty"></i>Koi result nahi mila. Doosra keyword try karo.</div>
+      </div>
+    </div>
+
+    <!-- STOCK -->
+    <div id="page-stock" class="page">
+      <div class="card">
+        <div class="card-title"><div class="card-title-left"><i class="ti ti-plus"></i> Nayi Stock Add Karo</div></div>
+        <div class="form-row">
+          <div class="form-group"><label>Sleeper Type</label><select id="s-type"><option>Wooden Sleeper</option><option>Concrete Sleeper</option><option>Steel Sleeper</option><option>Other</option></select></div>
+          <div class="form-group"><label>Quantity</label><input type="number" id="s-qty" placeholder="0"></div>
+          <div class="form-group"><label>Unit</label><select id="s-unit"><option>Pieces</option><option>Tons</option><option>Sets</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Location / Godown</label><input type="text" id="s-location" placeholder="Jagah ya godown"></div>
+          <div class="form-group"><label>Rate per Unit (Rs)</label><input type="number" id="s-rate" placeholder="0"></div>
+          <div class="form-group"><label>Supplier Name</label><input type="text" id="s-supplier" placeholder="Supplier naam"></div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Date</label><input type="date" id="s-date"></div>
+          <div class="form-group"><label>Notes</label><input type="text" id="s-notes" placeholder="Koi note..."></div>
+        </div>
+        <button class="btn btn-primary" onclick="addStock()"><i class="ti ti-plus"></i> Stock Add Karo</button>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left"><i class="ti ti-stack-2"></i> Stock Register</div>
+          <button class="btn btn-success btn-sm" onclick="downloadExcel('stock')"><i class="ti ti-download"></i> Excel Download</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Type</th><th>Qty</th><th>Unit</th><th>Rate (Rs)</th><th>Total (Rs)</th><th>Location</th><th>Supplier</th><th>Date</th><th>Notes</th><th>Del</th></tr></thead>
+          <tbody id="stock-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div id="page-orders" class="page">
+      <div class="card">
+        <div class="card-title"><div class="card-title-left"><i class="ti ti-plus"></i> Naya Order Add Karo</div></div>
+        <div class="form-row">
+          <div class="form-group"><label>Buyer Name</label><input type="text" id="o-buyer" placeholder="Buyer ka naam"></div>
+          <div class="form-group"><label>Buyer Type</label><select id="o-btype"><option>Retailer</option><option>Wholesaler</option><option>Trader</option><option>Contractor</option><option>Other</option></select></div>
+          <div class="form-group"><label>Phone Number</label><input type="text" id="o-phone" placeholder="Mobile number"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Sleeper Type</label><select id="o-stype"><option>Wooden Sleeper</option><option>Concrete Sleeper</option><option>Steel Sleeper</option><option>Other</option></select></div>
+          <div class="form-group"><label>Quantity</label><input type="number" id="o-qty" placeholder="0"></div>
+          <div class="form-group"><label>Rate per Unit (Rs)</label><input type="number" id="o-rate" placeholder="0"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Delivery Location</label><input type="text" id="o-loc" placeholder="Jagah"></div>
+          <div class="form-group"><label>Order Date</label><input type="date" id="o-date"></div>
+          <div class="form-group"><label>Status</label><select id="o-status"><option>Pending</option><option>Processing</option><option>Dispatched</option><option>Delivered</option><option>Cancelled</option></select></div>
+        </div>
+        <div class="form-group" style="margin-bottom:12px"><label>Notes</label><textarea id="o-notes" placeholder="Special instructions ya note..."></textarea></div>
+        <button class="btn btn-primary" onclick="addOrder()"><i class="ti ti-plus"></i> Order Add Karo</button>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left"><i class="ti ti-shopping-cart"></i> Order Register</div>
+          <button class="btn btn-success btn-sm" onclick="downloadExcel('orders')"><i class="ti ti-download"></i> Excel Download</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Buyer</th><th>Type</th><th>Phone</th><th>Sleeper</th><th>Qty</th><th>Rate</th><th>Total</th><th>Location</th><th>Date</th><th>Status</th><th>Notes</th><th>Del</th></tr></thead>
+          <tbody id="orders-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- PAYMENTS -->
+    <div id="page-payments" class="page">
+      <div class="card">
+        <div class="card-title"><div class="card-title-left"><i class="ti ti-plus"></i> Payment Record Karo</div></div>
+        <div class="form-row">
+          <div class="form-group"><label>Party Name</label><input type="text" id="p-party" placeholder="Naam"></div>
+          <div class="form-group"><label>Party Type</label><select id="p-ptype"><option>Customer (Aana - Receive)</option><option>Supplier (Jaana - Pay)</option></select></div>
+          <div class="form-group"><label>Amount (Rs)</label><input type="number" id="p-amount" placeholder="0"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Payment Mode</label><select id="p-mode"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option></select></div>
+          <div class="form-group"><label>Date</label><input type="date" id="p-date"></div>
+          <div class="form-group"><label>Status</label><select id="p-status"><option>Paid</option><option>Pending</option><option>Partial</option></select></div>
+        </div>
+        <div class="form-group" style="margin-bottom:12px"><label>Reference / Notes</label><input type="text" id="p-notes" placeholder="UTR number, cheque no, ya koi note..."></div>
+        <button class="btn btn-primary" onclick="addPayment()"><i class="ti ti-plus"></i> Payment Add Karo</button>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left"><i class="ti ti-currency-rupee"></i> Payment Ledger</div>
+          <button class="btn btn-success btn-sm" onclick="downloadExcel('payments')"><i class="ti ti-download"></i> Excel Download</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Party</th><th>Type</th><th>Amount (Rs)</th><th>Mode</th><th>Date</th><th>Status</th><th>Notes</th><th>Del</th></tr></thead>
+          <tbody id="payments-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- SUPPLIERS -->
+    <div id="page-suppliers" class="page">
+      <div class="card">
+        <div class="card-title"><div class="card-title-left"><i class="ti ti-plus"></i> Supplier Add Karo</div></div>
+        <div class="form-row">
+          <div class="form-group"><label>Supplier Name</label><input type="text" id="sup-name" placeholder="Naam"></div>
+          <div class="form-group"><label>Phone Number</label><input type="text" id="sup-phone" placeholder="Mobile number"></div>
+          <div class="form-group"><label>Location / Shehar</label><input type="text" id="sup-loc" placeholder="Jagah"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Material Supplied</label><select id="sup-type"><option>Wooden Sleeper</option><option>Concrete Sleeper</option><option>Steel Sleeper</option><option>All Types</option><option>Other</option></select></div>
+          <div class="form-group"><label>Rate (Rs/unit)</label><input type="number" id="sup-rate" placeholder="0"></div>
+          <div class="form-group"><label>Status</label><select id="sup-status"><option>Active</option><option>Inactive</option></select></div>
+        </div>
+        <div class="form-group" style="margin-bottom:12px"><label>Notes</label><input type="text" id="sup-notes" placeholder="Koi note..."></div>
+        <button class="btn btn-primary" onclick="addSupplier()"><i class="ti ti-plus"></i> Supplier Add Karo</button>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left"><i class="ti ti-truck"></i> Supplier List</div>
+          <button class="btn btn-success btn-sm" onclick="downloadExcel('suppliers')"><i class="ti ti-download"></i> Excel Download</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Location</th><th>Material</th><th>Rate</th><th>Status</th><th>Notes</th><th>Del</th></tr></thead>
+          <tbody id="suppliers-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- PHONE DIRECTORY -->
+    <div id="page-phonebook" class="page">
+      <div class="card">
+        <div class="card-title"><div class="card-title-left"><i class="ti ti-plus"></i> Contact Add Karo</div></div>
+        <div class="form-row">
+          <div class="form-group"><label>Poora Naam</label><input type="text" id="ph-name" placeholder="Name"></div>
+          <div class="form-group"><label>Phone Number</label><input type="text" id="ph-phone" placeholder="Mobile number"></div>
+          <div class="form-group"><label>Place / Shehar</label><input type="text" id="ph-place" placeholder="City ya jagah"></div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Category</label><select id="ph-cat"><option>Retailer</option><option>Wholesaler</option><option>Supplier</option><option>Contractor</option><option>Transport</option><option>Other</option></select></div>
+          <div class="form-group"><label>Notes</label><input type="text" id="ph-notes" placeholder="Kuch khas baat..."></div>
+        </div>
+        <button class="btn btn-primary" onclick="addContact()"><i class="ti ti-plus"></i> Contact Add Karo</button>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left"><i class="ti ti-phone-book"></i> Phone Directory (<span id="ph-count">0</span> contacts)</div>
+          <button class="btn btn-success btn-sm" onclick="downloadExcel('phonebook')"><i class="ti ti-download"></i> Excel Download</button>
+        </div>
+        <div class="search-wrap" style="margin-bottom:14px">
+          <i class="ti ti-search search-icon"></i>
+          <input class="search-input" id="ph-search" placeholder="Naam, number, ya jagah se dhundo..." oninput="filterPhones(this.value)">
+        </div>
+        <div id="phone-grid" class="phone-grid"></div>
+      </div>
+    </div>
+
+    <!-- GALLERY -->
+    <div id="page-gallery" class="page">
+      <div class="card">
+        <div class="upload-zone" onclick="document.getElementById('file-upload').click()">
+          <i class="ti ti-cloud-upload uz-icon"></i>
+          <div style="font-size:14px;font-weight:600;margin-bottom:6px">Photos ya PDFs yahan upload karo</div>
+          <div style="font-size:12px;color:var(--muted)">Click karo ya drag karo — JPG, PNG, PDF supported hai</div>
+          <input type="file" id="file-upload" accept="image/*,.pdf" multiple style="display:none" onchange="handleUpload(this.files)">
+        </div>
+        <div class="card-title">
+          <div class="card-title-left"><i class="ti ti-photo"></i> Gallery (<span id="gallery-count">0</span> files)</div>
+          <button class="btn btn-outline btn-sm" onclick="clearGallery()"><i class="ti ti-trash"></i> Clear All</button>
+        </div>
+        <div id="gallery-grid" class="gallery-grid">
+          <div class="empty" style="grid-column:1/-1"><i class="ti ti-photo"></i>Koi file nahi hai. Upload karo!</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title" id="modal-title"></div>
+      <button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const DB={stock:[],orders:[],payments:[],suppliers:[],phonebook:[],gallery:[]};
+const KEYS=['stock','orders','payments','suppliers','phonebook'];
+
+function loadDB(){
+  KEYS.forEach(k=>{try{const d=localStorage.getItem('SOS_'+k);if(d)DB[k]=JSON.parse(d);}catch(e){}});
+}
+function saveDB(k){try{localStorage.setItem('SOS_'+k,JSON.stringify(DB[k]));}catch(e){}}
+loadDB();
+
+// Sample data
+function initSample(){
+  if(!DB.stock.length){DB.stock=[
+    {id:1,type:'Wooden Sleeper',qty:500,unit:'Pieces',rate:180,location:'Lucknow Godown',supplier:'Ramesh Trading',date:'2025-06-01',notes:'Good quality'},
+    {id:2,type:'Concrete Sleeper',qty:200,unit:'Pieces',rate:450,location:'Kanpur Yard',supplier:'Singh Enterprises',date:'2025-06-05',notes:''},
+    {id:3,type:'Steel Sleeper',qty:75,unit:'Pieces',rate:1200,location:'Varanasi Depot',supplier:'Agarwal Steel',date:'2025-06-10',notes:'Special import'},
+  ];saveDB('stock');}
+  if(!DB.orders.length){DB.orders=[
+    {id:1,buyer:'Kalki Dukaan',btype:'Retailer',phone:'9876543210',stype:'Wooden Sleeper',qty:50,rate:220,loc:'Meerut',date:'2025-06-12',status:'Delivered',notes:''},
+    {id:2,buyer:'Rajesh Traders',btype:'Wholesaler',phone:'9988776655',stype:'Concrete Sleeper',qty:100,rate:500,loc:'Agra',date:'2025-06-14',status:'Pending',notes:'Urgent delivery chahiye'},
+    {id:3,buyer:'Mohan Builders',btype:'Contractor',phone:'8765432109',stype:'Steel Sleeper',qty:30,rate:1300,loc:'Dehradun',date:'2025-06-15',status:'Processing',notes:''},
+  ];saveDB('orders');}
+  if(!DB.payments.length){DB.payments=[
+    {id:1,party:'Kalki Dukaan',ptype:'Customer (Aana - Receive)',amount:11000,mode:'Cash',date:'2025-06-12',status:'Paid',notes:'Full payment'},
+    {id:2,party:'Rajesh Traders',ptype:'Customer (Aana - Receive)',amount:50000,mode:'UPI',date:'2025-06-14',status:'Pending',notes:''},
+    {id:3,party:'Ramesh Trading',ptype:'Supplier (Jaana - Pay)',amount:90000,mode:'Bank Transfer',date:'2025-06-10',status:'Paid',notes:'UTR 123456789'},
+  ];saveDB('payments');}
+  if(!DB.suppliers.length){DB.suppliers=[
+    {id:1,name:'Ramesh Trading',phone:'9111222333',loc:'Gorakhpur',type:'Wooden Sleeper',rate:180,status:'Active',notes:'Best quality supplier'},
+    {id:2,name:'Singh Enterprises',phone:'9222333444',loc:'Patna',type:'Concrete Sleeper',rate:450,status:'Active',notes:''},
+    {id:3,name:'Agarwal Steel',phone:'9333444555',loc:'Delhi',type:'Steel Sleeper',rate:1200,status:'Inactive',notes:'Seasonal supply'},
+  ];saveDB('suppliers');}
+  if(!DB.phonebook.length){DB.phonebook=[
+    {id:1,name:'Kalki Dukaan (Owner: Raju)',phone:'9876543210',place:'Meerut',cat:'Retailer',notes:'Regular customer'},
+    {id:2,name:'Rajesh Traders',phone:'9988776655',place:'Agra',cat:'Wholesaler',notes:'Bulk buyer'},
+    {id:3,name:'Mohan Builders',phone:'8765432109',place:'Dehradun',cat:'Contractor',notes:'Railway projects'},
+    {id:4,name:'Ramesh Trading',phone:'9111222333',place:'Gorakhpur',cat:'Supplier',notes:'Wooden sleeper supplier'},
+    {id:5,name:'Singh Transport',phone:'9555666777',place:'Lucknow',cat:'Transport',notes:'10-wheel trucks available'},
+    {id:6,name:'Agarwal Steel Co.',phone:'9333444555',place:'Delhi',cat:'Supplier',notes:'Steel sleeper supply'},
+  ];saveDB('phonebook');}
+}
+initSample();
+
+// NAV
+function goPage(pg,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+pg).classList.add('active');
+  el.classList.add('active');
+  const titles={dashboard:'Dashboard',search:'Global Search',stock:'Stock Management',orders:'Orders',payments:'Payments',suppliers:'Suppliers',phonebook:'Phone Directory',gallery:'Photos & PDFs'};
+  document.getElementById('topbar-title').textContent=titles[pg]||pg;
+  renderPage(pg);
+}
+function renderPage(pg){
+  ({dashboard:renderDash,stock:renderStock,orders:renderOrders,payments:renderPayments,suppliers:renderSuppliers,phonebook:renderPhones,gallery:renderGallery,search:resetSearch})[pg]?.();
+}
+
+// BADGE
+function badge(s){
+  const m={Pending:'badge-amber',Processing:'badge-blue',Dispatched:'badge-blue',Delivered:'badge-green',Cancelled:'badge-red',Paid:'badge-green',Partial:'badge-amber',Active:'badge-green',Inactive:'badge-gray'};
+  return `<span class="badge ${m[s]||'badge-gray'}">${s}</span>`;
+}
+
+// DASHBOARD
+function renderDash(){
+  const totalStock=DB.stock.reduce((s,i)=>s+Number(i.qty),0);
+  const pendOrd=DB.orders.filter(o=>['Pending','Processing'].includes(o.status)).length;
+  const revenue=DB.payments.filter(p=>p.ptype.includes('Aana')&&p.status==='Paid').reduce((s,p)=>s+Number(p.amount),0);
+  const pendPay=DB.payments.filter(p=>p.status==='Pending').reduce((s,p)=>s+Number(p.amount),0);
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card stat-blue"><div class="stat-val">${totalStock.toLocaleString()}</div><div class="stat-lbl">Total Stock (units)</div></div>
+    <div class="stat-card stat-amber"><div class="stat-val">${pendOrd}</div><div class="stat-lbl">Pending Orders</div></div>
+    <div class="stat-card stat-green"><div class="stat-val">Rs ${Math.round(revenue/1000)}K</div><div class="stat-lbl">Revenue Received</div></div>
+    <div class="stat-card stat-red"><div class="stat-val">Rs ${Math.round(pendPay/1000)}K</div><div class="stat-lbl">Pending Payments</div></div>`;
+  document.getElementById('dash-orders-body').innerHTML=DB.orders.slice(-6).reverse().map(o=>`
+    <tr><td>${o.buyer}</td><td>${o.stype}</td><td>${o.qty}</td><td>${badge(o.status)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">Koi order nahi</td></tr>';
+  const pp=DB.payments.filter(p=>p.status==='Pending');
+  document.getElementById('dash-pay-body').innerHTML=pp.length?pp.map(p=>`
+    <tr><td>${p.party}</td><td>Rs ${Number(p.amount).toLocaleString()}</td><td>${p.date}</td></tr>`).join(''):'<tr><td colspan="3" style="color:var(--muted);text-align:center;padding:16px">Koi pending nahi</td></tr>';
+  const low=DB.stock.filter(s=>Number(s.qty)<100);
+  document.getElementById('low-stock-list').innerHTML=low.length?low.map(s=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+      <span><b>${s.type}</b> — ${s.location}</span>
+      <span class="badge badge-red">${s.qty} ${s.unit} bacha</span>
+    </div>`).join(''):'<div style="color:var(--muted);text-align:center;padding:14px"><i class="ti ti-circle-check" style="color:var(--accent2)"></i> Sab stock sahi hai</div>';
+}
+
+// STOCK
+function addStock(){
+  const qty=parseInt(v('s-qty'));
+  if(!qty){toast('Quantity dalna zaroori hai!','err');return;}
+  DB.stock.push({id:Date.now(),type:v('s-type'),qty,unit:v('s-unit'),rate:parseFloat(v('s-rate'))||0,location:v('s-location'),supplier:v('s-supplier'),date:v('s-date')||today(),notes:v('s-notes')});
+  saveDB('stock');renderStock();clr(['s-qty','s-rate','s-location','s-supplier','s-notes']);toast('Stock add ho gaya!');
+}
+function renderStock(){
+  document.getElementById('stock-body').innerHTML=DB.stock.length?DB.stock.map((s,i)=>`
+    <tr><td>${i+1}</td><td>${s.type}</td><td><b>${s.qty}</b></td><td>${s.unit}</td>
+    <td>Rs ${s.rate}</td><td>Rs ${(s.qty*s.rate).toLocaleString()}</td>
+    <td>${s.location}</td><td>${s.supplier}</td><td>${s.date}</td><td>${s.notes}</td>
+    <td><button class="btn btn-red btn-sm" onclick="del('stock',${s.id})"><i class="ti ti-trash"></i></button></td></tr>`).join(''):'<tr><td colspan="11"><div class="empty"><i class="ti ti-stack-2"></i>Koi stock nahi</div></td></tr>';
+}
+
+// ORDERS
+function addOrder(){
+  const buyer=v('o-buyer');
+  if(!buyer){toast('Buyer naam dalo!','err');return;}
+  DB.orders.push({id:Date.now(),buyer,btype:v('o-btype'),phone:v('o-phone'),stype:v('o-stype'),qty:parseInt(v('o-qty'))||0,rate:parseFloat(v('o-rate'))||0,loc:v('o-loc'),date:v('o-date')||today(),status:v('o-status'),notes:v('o-notes')});
+  saveDB('orders');renderOrders();clr(['o-buyer','o-phone','o-qty','o-rate','o-loc','o-notes']);toast('Order add ho gaya!');
+}
+function renderOrders(){
+  document.getElementById('orders-body').innerHTML=DB.orders.length?DB.orders.map((o,i)=>`
+    <tr><td>${i+1}</td><td><b>${o.buyer}</b></td><td>${o.btype}</td><td>${o.phone}</td>
+    <td>${o.stype}</td><td>${o.qty}</td><td>Rs ${o.rate}</td><td>Rs ${(o.qty*o.rate).toLocaleString()}</td>
+    <td>${o.loc}</td><td>${o.date}</td><td>${badge(o.status)}</td><td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.notes}</td>
+    <td><button class="btn btn-red btn-sm" onclick="del('orders',${o.id})"><i class="ti ti-trash"></i></button></td></tr>`).join(''):'<tr><td colspan="13"><div class="empty"><i class="ti ti-shopping-cart"></i>Koi order nahi</div></td></tr>';
+}
+
+// PAYMENTS
+function addPayment(){
+  const party=v('p-party'),amount=parseFloat(v('p-amount'));
+  if(!party||!amount){toast('Party naam aur amount dalo!','err');return;}
+  DB.payments.push({id:Date.now(),party,ptype:v('p-ptype'),amount,mode:v('p-mode'),date:v('p-date')||today(),status:v('p-status'),notes:v('p-notes')});
+  saveDB('payments');renderPayments();clr(['p-party','p-amount','p-notes']);toast('Payment record ho gaya!');
+}
+function renderPayments(){
+  document.getElementById('payments-body').innerHTML=DB.payments.length?DB.payments.map((p,i)=>`
+    <tr><td>${i+1}</td><td><b>${p.party}</b></td>
+    <td><span class="badge ${p.ptype.includes('Aana')?'badge-green':'badge-red'}">${p.ptype.includes('Aana')?'Aana (Receive)':'Jaana (Pay)'}</span></td>
+    <td><b>Rs ${Number(p.amount).toLocaleString()}</b></td><td>${p.mode}</td><td>${p.date}</td><td>${badge(p.status)}</td>
+    <td>${p.notes}</td>
+    <td><button class="btn btn-red btn-sm" onclick="del('payments',${p.id})"><i class="ti ti-trash"></i></button></td></tr>`).join(''):'<tr><td colspan="9"><div class="empty"><i class="ti ti-currency-rupee"></i>Koi payment nahi</div></td></tr>';
+}
+
+// SUPPLIERS
+function addSupplier(){
+  const name=v('sup-name');
+  if(!name){toast('Supplier naam dalo!','err');return;}
+  DB.suppliers.push({id:Date.now(),name,phone:v('sup-phone'),loc:v('sup-loc'),type:v('sup-type'),rate:parseFloat(v('sup-rate'))||0,status:v('sup-status'),notes:v('sup-notes')});
+  saveDB('suppliers');renderSuppliers();clr(['sup-name','sup-phone','sup-loc','sup-rate','sup-notes']);toast('Supplier add ho gaya!');
+}
+function renderSuppliers(){
+  document.getElementById('suppliers-body').innerHTML=DB.suppliers.length?DB.suppliers.map((s,i)=>`
+    <tr><td>${i+1}</td><td><b>${s.name}</b></td><td>${s.phone}</td><td>${s.loc}</td>
+    <td>${s.type}</td><td>Rs ${s.rate}</td><td>${badge(s.status)}</td><td>${s.notes}</td>
+    <td><button class="btn btn-red btn-sm" onclick="del('suppliers',${s.id})"><i class="ti ti-trash"></i></button></td></tr>`).join(''):'<tr><td colspan="9"><div class="empty"><i class="ti ti-truck"></i>Koi supplier nahi</div></td></tr>';
+}
+
+// PHONE DIRECTORY
+function addContact(){
+  const name=v('ph-name'),phone=v('ph-phone');
+  if(!name||!phone){toast('Naam aur number dalo!','err');return;}
+  DB.phonebook.push({id:Date.now(),name,phone,place:v('ph-place'),cat:v('ph-cat'),notes:v('ph-notes')});
+  saveDB('phonebook');renderPhones();clr(['ph-name','ph-phone','ph-place','ph-notes']);toast('Contact add ho gaya!');
+}
+function renderPhones(filter=''){
+  const colors=['#3b82f6','#22c55e','#f59e0b','#ef4444','#a855f7','#14b8a6','#f97316','#ec4899'];
+  let data=DB.phonebook;
+  if(filter){const f=filter.toLowerCase();data=data.filter(p=>p.name.toLowerCase().includes(f)||p.phone.includes(f)||p.place.toLowerCase().includes(f)||p.cat.toLowerCase().includes(f));}
+  document.getElementById('ph-count').textContent=DB.phonebook.length;
+  document.getElementById('phone-grid').innerHTML=data.length?data.map((p,i)=>`
+    <div class="phone-card">
+      <div class="ph-avatar" style="background:${colors[i%colors.length]}">${p.name.charAt(0).toUpperCase()}</div>
+      <div style="flex:1;min-width:0">
+        <div class="ph-name">${p.name}</div>
+        <div class="ph-num"><i class="ti ti-phone" style="font-size:11px"></i> ${p.phone}</div>
+        <div class="ph-place"><i class="ti ti-map-pin" style="font-size:11px"></i> ${p.place} &nbsp; <span class="badge badge-blue" style="font-size:10px">${p.cat}</span></div>
+        ${p.notes?`<div style="font-size:10px;color:var(--muted);margin-top:3px">${p.notes}</div>`:''}
+      </div>
+      <button class="btn btn-red btn-sm" style="padding:4px 7px;min-width:auto" onclick="del('phonebook',${p.id})"><i class="ti ti-trash"></i></button>
+    </div>`).join(''):'<div class="empty" style="grid-column:1/-1"><i class="ti ti-phone-off"></i>Koi contact nahi mila</div>';
+}
+function filterPhones(val){renderPhones(val);}
+
+// GALLERY
+function handleUpload(files){
+  let loaded=0;
+  Array.from(files).forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      DB.gallery.push({id:Date.now()+Math.random(),name:file.name,type:file.type,data:e.target.result,size:file.size,date:today()});
+      loaded++;
+      if(loaded===files.length){renderGallery();toast(files.length+' file(s) upload ho gayi!');}
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function renderGallery(){
+  const c=DB.gallery.length;
+  document.getElementById('gallery-count').textContent=c;
+  document.getElementById('gallery-grid').innerHTML=c?DB.gallery.map(f=>`
+    <div class="gallery-item" onclick="viewFile(${f.id})">
+      <div class="g-thumb">${f.type==='application/pdf'
+        ?'<i class="ti ti-file-type-pdf pdf-icon"></i>'
+        :'<img src="'+f.data+'" alt="'+f.name+'">'}</div>
+      <div class="g-info">
+        <div class="g-name">${f.name}</div>
+        <div class="g-meta">${f.type==='application/pdf'?'PDF':'Image'} &middot; ${(f.size/1024).toFixed(0)} KB &middot; ${f.date}</div>
+      </div>
+    </div>`).join(''):'<div class="empty" style="grid-column:1/-1"><i class="ti ti-photo"></i>Koi file nahi hai. Upload karo!</div>';
+}
+function viewFile(id){
+  const f=DB.gallery.find(x=>x.id===id);if(!f)return;
+  openModal(f.name,`
+    <div style="text-align:center">
+      ${f.type==='application/pdf'
+        ?'<iframe src="'+f.data+'" style="width:100%;height:420px;border:none;border-radius:8px;background:#fff"></iframe>'
+        :'<img src="'+f.data+'" alt="'+f.name+'" style="max-width:100%;max-height:450px;border-radius:8px;object-fit:contain">'}
+      <div style="margin-top:14px;display:flex;gap:8px;justify-content:center">
+        <a href="${f.data}" download="${f.name}" class="btn btn-success btn-sm"><i class="ti ti-download"></i> Download</a>
+        <button class="btn btn-red btn-sm" onclick="delGallery(${f.id})"><i class="ti ti-trash"></i> Delete</button>
+      </div>
+    </div>`);
+}
+function delGallery(id){DB.gallery=DB.gallery.filter(x=>x.id!==id);closeModal();renderGallery();toast('File delete ho gaya');}
+function clearGallery(){if(confirm('Sab files delete karni hain?')){DB.gallery=[];renderGallery();toast('Gallery clear ho gaya');}}
+
+// GLOBAL SEARCH
+function resetSearch(){document.getElementById('global-search').value='';document.getElementById('search-results-wrap').style.display='none';document.getElementById('search-empty').style.display='none';}
+function globalSearch(q){
+  const wrap=document.getElementById('search-results-wrap');
+  const empty=document.getElementById('search-empty');
+  if(!q||q.length<2){wrap.style.display='none';empty.style.display='none';return;}
+  const ql=q.toLowerCase();
+  const results=[];
+  DB.phonebook.forEach(p=>{if(p.name.toLowerCase().includes(ql)||p.phone.includes(ql)||p.place.toLowerCase().includes(ql)||p.notes.toLowerCase().includes(ql))
+    results.push({type:'Contact',color:'badge-green',name:p.name,detail:'Phone: '+p.phone+' | Jagah: '+p.place+' | Category: '+p.cat+(p.notes?' | '+p.notes:'')});});
+  DB.orders.forEach(o=>{if(o.buyer.toLowerCase().includes(ql)||o.phone.includes(ql)||o.loc.toLowerCase().includes(ql)||o.stype.toLowerCase().includes(ql))
+    results.push({type:'Order',color:'badge-blue',name:o.buyer,detail:o.stype+' | Qty: '+o.qty+' | Rs '+(o.qty*o.rate).toLocaleString()+' | '+o.loc+' | '+o.date+' | '+o.status});});
+  DB.suppliers.forEach(s=>{if(s.name.toLowerCase().includes(ql)||s.phone.includes(ql)||s.loc.toLowerCase().includes(ql))
+    results.push({type:'Supplier',color:'badge-amber',name:s.name,detail:'Phone: '+s.phone+' | '+s.loc+' | '+s.type+' | Rate: Rs '+s.rate});});
+  DB.payments.forEach(p=>{if(p.party.toLowerCase().includes(ql)||p.notes.toLowerCase().includes(ql))
+    results.push({type:'Payment',color:'badge-red',name:p.party,detail:'Rs '+Number(p.amount).toLocaleString()+' | '+p.mode+' | '+p.status+' | '+p.date});});
+  DB.stock.forEach(s=>{if(s.type.toLowerCase().includes(ql)||s.location.toLowerCase().includes(ql)||s.supplier.toLowerCase().includes(ql))
+    results.push({type:'Stock',color:'badge-gray',name:s.type,detail:'Qty: '+s.qty+' '+s.unit+' | Rate: Rs '+s.rate+'/unit | '+s.location+' | Supplier: '+s.supplier});});
+  
+  if(!results.length){wrap.style.display='none';empty.style.display='block';return;}
+  empty.style.display='none';
+  wrap.style.display='block';
+  document.getElementById('search-results').innerHTML=results.map(r=>`
+    <div class="sr-item">
+      <div class="sr-top"><span class="badge ${r.color}">${r.type}</span><span class="sr-name">${r.name}</span></div>
+      <div class="sr-detail">${r.detail}</div>
+    </div>`).join('');
+}
+
+// EXCEL DOWNLOAD
+function downloadExcel(type){
+  const WB=XLSX.utils.book_new();
+  if(type==='stock'||type==='all'){
+    XLSX.utils.book_append_sheet(WB,XLSX.utils.json_to_sheet(DB.stock.map(s=>({'Sleeper Type':s.type,'Quantity':s.qty,'Unit':s.unit,'Rate (Rs)':s.rate,'Total (Rs)':s.qty*s.rate,'Location':s.location,'Supplier':s.supplier,'Date':s.date,'Notes':s.notes}))),'Stock');
+  }
+  if(type==='orders'||type==='all'){
+    XLSX.utils.book_append_sheet(WB,XLSX.utils.json_to_sheet(DB.orders.map(o=>({'Buyer':o.buyer,'Buyer Type':o.btype,'Phone':o.phone,'Sleeper Type':o.stype,'Quantity':o.qty,'Rate':o.rate,'Total (Rs)':o.qty*o.rate,'Delivery Location':o.loc,'Date':o.date,'Status':o.status,'Notes':o.notes}))),'Orders');
+  }
+  if(type==='payments'||type==='all'){
+    XLSX.utils.book_append_sheet(WB,XLSX.utils.json_to_sheet(DB.payments.map(p=>({'Party Name':p.party,'Type':p.ptype,'Amount (Rs)':p.amount,'Payment Mode':p.mode,'Date':p.date,'Status':p.status,'Notes/Reference':p.notes}))),'Payments');
+  }
+  if(type==='suppliers'||type==='all'){
+    XLSX.utils.book_append_sheet(WB,XLSX.utils.json_to_sheet(DB.suppliers.map(s=>({'Supplier Name':s.name,'Phone':s.phone,'Location':s.loc,'Material Type':s.type,'Rate (Rs/unit)':s.rate,'Status':s.status,'Notes':s.notes}))),'Suppliers');
+  }
+  if(type==='phonebook'||type==='all'){
+    XLSX.utils.book_append_sheet(WB,XLSX.utils.json_to_sheet(DB.phonebook.map(p=>({'Name':p.name,'Phone Number':p.phone,'Place':p.place,'Category':p.cat,'Notes':p.notes}))),'Phone Directory');
+  }
+  const fname=(type==='all'?'SleeperBusinessOS_Complete':'SleeperOS_'+type)+'_'+today()+'.xlsx';
+  XLSX.writeFile(WB,fname);
+  toast('Excel download ho rahi hai!');
+}
+
+// HELPERS
+function v(id){return document.getElementById(id)?.value||'';}
+function today(){return new Date().toISOString().split('T')[0];}
+function clr(ids){ids.forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});}
+function del(tbl,id){
+  if(!confirm('Pakka delete karna hai?'))return;
+  DB[tbl]=DB[tbl].filter(x=>x.id!==id);
+  saveDB(tbl);
+  const pg=document.getElementById('topbar-title').textContent;
+  ({Dashboard:renderDash,'Stock Management':renderStock,Orders:renderOrders,Payments:renderPayments,Suppliers:renderSuppliers,'Phone Directory':renderPhones})[pg]?.();
+  toast('Delete ho gaya');
+}
+function openModal(title,html){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=html;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function toast(msg,type){
+  const t=document.getElementById('toast');
+  const el=document.createElement('div');
+  el.className='toast-m';
+  el.style.borderColor=type==='err'?'var(--red)':'var(--accent2)';
+  el.innerHTML=`<i class="ti ti-${type==='err'?'alert-circle':'circle-check'}" style="color:${type==='err'?'var(--red)':'var(--accent2)'}"></i>${msg}`;
+  t.appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+
+// Init first render
+renderDash();
+renderPhones();
+</script>
+</body>
+</html>
